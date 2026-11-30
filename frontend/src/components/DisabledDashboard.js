@@ -184,7 +184,7 @@ const DisabledDashboard = () => {
     { icon: DashboardIcon, text: 'Home', section: 'dashboard', route: '/disabled/dashboard' },
     { icon: JobIcon, text: 'Job Recommendations', section: 'jobs', route: '/disabled/dashboard/jobs' },
     { icon: SchemeIcon, text: 'Government Schemes', section: 'schemes', route: '/disabled/dashboard/schemes' },
-    { icon: CommunityIcon, text: 'Community Forum', section: 'community', route: '/disabled/dashboard/community' },
+    { icon: CommunityIcon, text: 'Community', section: 'community', route: '/disabled/dashboard/community' },
     { icon: MessageIcon, text: 'Messages', section: 'messages', route: '/disabled/dashboard/messages' },
   ];
 

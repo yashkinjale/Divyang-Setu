@@ -23,13 +23,8 @@ import {
   Chat as ChatIcon,
   VolunteerActivism as DonateIcon,
   Dashboard as DashboardIcon,
-  History as HistoryIcon,
-  Person as ProfileIcon,
-  Notifications as NotificationsIcon,
   Menu as MenuIcon,
   Logout as LogoutIcon,
-  Settings as SettingsIcon,
-  Favorite as FavoriteIcon,
 } from "@mui/icons-material";
 import { useAuth } from "../context/AuthContext";
 import { useNavigate, useLocation } from "react-router-dom";
@@ -71,9 +66,6 @@ const DonorNavbar = () => {
       path: "/donor/messages",
       badge: unreadMessages // Add badge count
     },
-    { text: "My Donations", icon: <HistoryIcon />, path: "/donor/donations" },
-    { text: "Saved Profiles", icon: <FavoriteIcon />, path: "/donor/saved" },
-    { text: "Profile", icon: <ProfileIcon />, path: "/donor/profile" },
   ];
 
   const handleNavigation = (path) => {
@@ -141,12 +133,6 @@ const DonorNavbar = () => {
       </List>
       <Divider />
       <List>
-        <ListItem button onClick={() => handleNavigation("/donor/settings")}>
-          <ListItemIcon>
-            <SettingsIcon />
-          </ListItemIcon>
-          <ListItemText primary="Settings" />
-        </ListItem>
         <ListItem button onClick={handleLogout}>
           <ListItemIcon>
             <LogoutIcon />
@@ -255,14 +241,8 @@ const DonorNavbar = () => {
             )}
           </Box>
 
-          {/* Right Side - Notifications and Profile */}
+          {/* Right Side - Profile */}
           <Box sx={{ display: "flex", alignItems: "center", gap: 1 }}>
-            <IconButton color="inherit">
-              <Badge badgeContent={3} color="error">
-                <NotificationsIcon />
-              </Badge>
-            </IconButton>
-
             <IconButton onClick={handleProfileMenuOpen} sx={{ p: 0.5 }}>
               <Avatar
                 sx={{
@@ -297,7 +277,7 @@ const DonorNavbar = () => {
               transformOrigin={{ horizontal: "right", vertical: "top" }}
               anchorOrigin={{ horizontal: "right", vertical: "bottom" }}
             >
-              <MenuItem onClick={() => navigate("/donor/profile")}>
+              <MenuItem disabled sx={{ opacity: "1 !important" }}>
                 <Avatar sx={{ bgcolor: theme.palette.primary.main }}>
                   {user?.name?.charAt(0) || "U"}
                 </Avatar>
@@ -311,11 +291,7 @@ const DonorNavbar = () => {
                 </Box>
               </MenuItem>
               <Divider />
-              <MenuItem onClick={() => navigate("/donor/profile")}>
-                <ProfileIcon sx={{ mr: 2 }} />
-                My Profile
-              </MenuItem>
-              {/* Add Messages option in profile menu too */}
+              {/* Messages */}
               <MenuItem onClick={() => handleNavigation("/donor/messages")}>
                 {unreadMessages > 0 ? (
                   <Badge badgeContent={unreadMessages} color="error" sx={{ mr: 2 }}>
@@ -325,10 +301,6 @@ const DonorNavbar = () => {
                   <ChatIcon sx={{ mr: 2 }} />
                 )}
                 Messages
-              </MenuItem>
-              <MenuItem onClick={() => navigate("/donor/settings")}>
-                <SettingsIcon sx={{ mr: 2 }} />
-                Settings
               </MenuItem>
               <Divider />
               <MenuItem onClick={handleLogout} sx={{ color: "error.main" }}>
