@@ -1,7 +1,8 @@
 const express = require('express');
 const router = express.Router();
 
-// Mock data for government schemes (expanded)
+// Sample scheme data for demonstration. Amounts and eligibility are illustrative;
+// users are directed to the official DEPwD portal for current schemes.
 const schemes = [
   {
     id: 1,
@@ -12,15 +13,11 @@ const schemes = [
     location: "All India",
     ageGroup: "18-60 years",
     benefits: "₹25,000 - ₹50,000 annually",
-    deadline: "30 April 2025",
+    deadline: "See official portal",
     image: "https://images.unsplash.com/photo-1559757148-5c350d0d3c56?w=400&h=300&fit=crop",
     eligibility: "Income below ₹3 lakhs annually, valid disability certificate",
     documents: ["Disability certificate", "Income certificate", "Aadhaar card", "Bank passbook"],
-    contact: {
-      phone: "1800-XXX-XXXX",
-      email: "disability.support@gov.in",
-      website: "https://disability.gov.in"
-    },
+    contact: { website: "https://depwd.gov.in" },
     isRecommended: true,
     rating: 4.5,
     applications: 1250
@@ -34,15 +31,11 @@ const schemes = [
     location: "All India",
     ageGroup: "16-25 years",
     benefits: "Full tuition fee waiver + monthly stipend",
-    deadline: "15 May 2025",
+    deadline: "See official portal",
     image: "https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcSz1MnwTn-LFW0HEB8jpDOvuK4VqIbTIfWuPQ&s",
     eligibility: "Enrolled in recognized institution, disability certificate",
     documents: ["Disability certificate", "Admission letter", "Income certificate", "Marksheets"],
-    contact: {
-      phone: "1800-XXX-XXXX",
-      email: "education.scholarship@gov.in",
-      website: "https://education.gov.in"
-    },
+    contact: { website: "https://depwd.gov.in" },
     isRecommended: true,
     rating: 4.8,
     applications: 890
@@ -56,15 +49,11 @@ const schemes = [
     location: "All India",
     ageGroup: "18-45 years",
     benefits: "Free training + placement assistance + ₹10,000 stipend",
-    deadline: "1 June 2025",
+    deadline: "See official portal",
     image: "https://images.unsplash.com/photo-1552664730-d307ca884978?w=400&h=300&fit=crop",
     eligibility: "Age 18-45, disability certificate, basic education",
     documents: ["Disability certificate", "Educational certificates", "Aadhaar card", "Passport photos"],
-    contact: {
-      phone: "1800-XXX-XXXX",
-      email: "vocational.training@gov.in",
-      website: "https://vocational.gov.in"
-    },
+    contact: { website: "https://depwd.gov.in" },
     isRecommended: true,
     rating: 4.3,
     applications: 650
@@ -78,15 +67,11 @@ const schemes = [
     location: "All India",
     ageGroup: "All ages",
     benefits: "Up to ₹50,000 for devices",
-    deadline: "20 May 2025",
+    deadline: "See official portal",
     image: "https://images.unsplash.com/photo-1581091226825-a6a2a5aee158?w=400&h=300&fit=crop",
     eligibility: "Valid disability certificate, income below ₹5 lakhs",
     documents: ["Disability certificate", "Income certificate", "Device prescription", "Quotations"],
-    contact: {
-      phone: "1800-XXX-XXXX",
-      email: "assistive.tech@gov.in",
-      website: "https://assistive.gov.in"
-    },
+    contact: { website: "https://depwd.gov.in" },
     isRecommended: false,
     rating: 4.6,
     applications: 420
@@ -104,11 +89,7 @@ const schemes = [
     image: "https://images.unsplash.com/photo-1576091160399-112ba8d25d1f?w=400&h=300&fit=crop",
     eligibility: "Valid disability certificate, BPL status",
     documents: ["Disability certificate", "BPL card", "Aadhaar card", "Medical reports"],
-    contact: {
-      phone: "1800-XXX-XXXX",
-      email: "healthcare.disabled@gov.in",
-      website: "https://healthcare.gov.in"
-    },
+    contact: { website: "https://depwd.gov.in" },
     isRecommended: false,
     rating: 4.4,
     applications: 2100
@@ -122,15 +103,11 @@ const schemes = [
     location: "All India",
     ageGroup: "21-50 years",
     benefits: "₹2,00,000 seed funding + training + mentorship",
-    deadline: "10 June 2025",
+    deadline: "See official portal",
     image: "https://images.unsplash.com/photo-1552664730-d307ca884978?w=400&h=300&fit=crop",
     eligibility: "Age 21-50, disability certificate, business plan",
     documents: ["Disability certificate", "Business plan", "Educational certificates", "Bank statements"],
-    contact: {
-      phone: "1800-XXX-XXXX",
-      email: "entrepreneurship@gov.in",
-      website: "https://entrepreneurship.gov.in"
-    },
+    contact: { website: "https://depwd.gov.in" },
     isRecommended: false,
     rating: 4.7,
     applications: 320
@@ -148,7 +125,7 @@ const schemes = [
     image: "https://images.unsplash.com/photo-1517245386807-bb43f82c33c4?w=400&h=300&fit=crop",
     eligibility: "Resident of Maharashtra, disability 40%+, income below state threshold",
     documents: ["Disability certificate", "Residence proof", "Income certificate", "Bank details"],
-    contact: { phone: "1800-120-8040", email: "sdp@maharashtra.gov.in", website: "https://maha.gov.in" },
+    contact: { website: "https://depwd.gov.in" },
     isRecommended: true,
     rating: 4.2,
     applications: 5400
@@ -162,11 +139,11 @@ const schemes = [
     location: "Kerala",
     ageGroup: "All ages",
     benefits: "Up to ₹80,000 for retrofitting",
-    deadline: "30 September 2025",
+    deadline: "See official portal",
     image: "https://images.unsplash.com/photo-1505693416388-ac5ce068fe85?w=400&h=300&fit=crop",
     eligibility: "Kerala resident, certified disability, own/rent house with NOC",
     documents: ["Disability certificate", "Residence proof", "House ownership/rent agreement", "Estimate"],
-    contact: { phone: "1800-425-4747", email: "housing.access@kerala.gov.in", website: "https://kerala.gov.in" },
+    contact: { website: "https://depwd.gov.in" },
     isRecommended: false,
     rating: 4.1,
     applications: 980
@@ -184,7 +161,7 @@ const schemes = [
     image: "https://images.unsplash.com/photo-1502877338535-766e1452684a?w=400&h=300&fit=crop",
     eligibility: "Disability 40%+, domicile of Gujarat",
     documents: ["Disability certificate", "Domicile certificate", "Photo", "ID proof"],
-    contact: { phone: "1800-233-6666", email: "transport.pwd@gujarat.gov.in", website: "https://gsrtc.in" },
+    contact: { website: "https://depwd.gov.in" },
     isRecommended: true,
     rating: 4.6,
     applications: 7200
@@ -198,11 +175,11 @@ const schemes = [
     location: "Delhi",
     ageGroup: "17-28 years",
     benefits: "₹60,000 per year + device support",
-    deadline: "31 July 2025",
+    deadline: "See official portal",
     image: "https://images.unsplash.com/photo-1523580846011-d3a5bc25702b?w=400&h=300&fit=crop",
     eligibility: "Enrolled in Delhi institution, hearing impairment 40%+",
     documents: ["Disability certificate", "Admission proof", "Marksheets", "Bank details"],
-    contact: { phone: "1800-11-1234", email: "scholarships@delhi.gov.in", website: "https://edudel.nic.in" },
+    contact: { website: "https://depwd.gov.in" },
     isRecommended: false,
     rating: 4.5,
     applications: 1250
@@ -216,11 +193,11 @@ const schemes = [
     location: "Tamil Nadu",
     ageGroup: "All ages",
     benefits: "Assistive kit worth up to ₹40,000",
-    deadline: "15 August 2025",
+    deadline: "See official portal",
     image: "https://images.unsplash.com/photo-1516387938699-a93567ec168e?w=400&h=300&fit=crop",
     eligibility: "Certified visual impairment, domiciled in Tamil Nadu",
     documents: ["Disability certificate", "Domicile", "Doctor prescription", "ID proof"],
-    contact: { phone: "1800-425-0111", email: "assistive@tn.gov.in", website: "https://tn.gov.in" },
+    contact: { website: "https://depwd.gov.in" },
     isRecommended: true,
     rating: 4.7,
     applications: 1600
@@ -234,11 +211,11 @@ const schemes = [
     location: "Uttar Pradesh",
     ageGroup: "12-35 years",
     benefits: "₹1,00,000 travel + coaching + equipment",
-    deadline: "30 June 2025",
+    deadline: "See official portal",
     image: "https://images.unsplash.com/photo-1517649763962-0c623066013b?w=400&h=300&fit=crop",
     eligibility: "State resident, selection proof from sports association",
     documents: ["Residence proof", "Disability certificate", "Selection letter", "Bank details"],
-    contact: { phone: "1800-180-5145", email: "sports.pwd@up.gov.in", website: "https://upsports.gov.in" },
+    contact: { website: "https://depwd.gov.in" },
     isRecommended: false,
     rating: 4.2,
     applications: 430
@@ -256,7 +233,7 @@ const schemes = [
     image: "https://images.unsplash.com/photo-1518131678677-a1ab6220c5a1?w=400&h=300&fit=crop",
     eligibility: "Psychiatric evaluation report, residence proof",
     documents: ["Medical reports", "Residence proof", "ID proof"],
-    contact: { phone: "1800-345-0012", email: "mhcare@wb.gov.in", website: "https://wbhealth.gov.in" },
+    contact: { website: "https://depwd.gov.in" },
     isRecommended: true,
     rating: 4.4,
     applications: 3100
@@ -270,11 +247,11 @@ const schemes = [
     location: "Rajasthan",
     ageGroup: "18-50 years",
     benefits: "Up to ₹7,500/month per hire for 12 months",
-    deadline: "31 December 2025",
+    deadline: "See official portal",
     image: "https://images.unsplash.com/photo-1498050108023-c5249f4df085?w=400&h=300&fit=crop",
     eligibility: "Registered firm in Rajasthan, min 1-year contract",
     documents: ["Company registration", "Employee disability certificate", "ESI/EPF records"],
-    contact: { phone: "1800-180-6127", email: "employment.pwd@rajasthan.gov.in", website: "https://rajasthan.gov.in" },
+    contact: { website: "https://depwd.gov.in" },
     isRecommended: false,
     rating: 4.1,
     applications: 240
@@ -288,11 +265,11 @@ const schemes = [
     location: "Telangana",
     ageGroup: "18-45 years",
     benefits: "Seed funding up to ₹5,00,000 + incubation",
-    deadline: "15 October 2025",
+    deadline: "See official portal",
     image: "https://images.unsplash.com/photo-1519389950473-47ba0277781c?w=400&h=300&fit=crop",
     eligibility: "Founder with disability, viable business plan",
     documents: ["Disability certificate", "Pitch deck", "KYC", "Bank details"],
-    contact: { phone: "1800-599-0011", email: "startup.pwd@telangana.gov.in", website: "https://ts.gov.in" },
+    contact: { website: "https://depwd.gov.in" },
     isRecommended: true,
     rating: 4.8,
     applications: 180
@@ -306,11 +283,11 @@ const schemes = [
     location: "Punjab",
     ageGroup: "0-6 years",
     benefits: "Up to ₹6,00,000 towards surgery",
-    deadline: "Rolling",
+    deadline: "See official portal",
     image: "https://images.unsplash.com/photo-1582719478250-c89cae4dc85b?w=400&h=300&fit=crop",
     eligibility: "Child resident of Punjab, medical recommendation",
     documents: ["Birth certificate", "Medical recommendation", "Residence proof", "BPL card (if any)"],
-    contact: { phone: "1800-120-2626", email: "health.hearing@punjab.gov.in", website: "https://punjab.gov.in" },
+    contact: { website: "https://depwd.gov.in" },
     isRecommended: true,
     rating: 4.9,
     applications: 95
@@ -324,11 +301,11 @@ const schemes = [
     location: "Odisha",
     ageGroup: "18-60 years",
     benefits: "100% premium paid for approved plans",
-    deadline: "30 November 2025",
+    deadline: "See official portal",
     image: "https://images.unsplash.com/photo-1450101499163-c8848c66ca85?w=400&h=300&fit=crop",
     eligibility: "Resident of Odisha, income threshold",
     documents: ["Disability certificate", "Income certificate", "Residence proof", "KYC"],
-    contact: { phone: "1800-345-7158", email: "insurance.pwd@odisha.gov.in", website: "https://odisha.gov.in" },
+    contact: { website: "https://depwd.gov.in" },
     isRecommended: false,
     rating: 4.0,
     applications: 870
@@ -342,11 +319,11 @@ const schemes = [
     location: "Karnataka",
     ageGroup: "17-30 years",
     benefits: "Free accommodation + ₹3,000 monthly stipend",
-    deadline: "31 August 2025",
+    deadline: "See official portal",
     image: "https://images.unsplash.com/photo-1523580846011-d3a5bc25702b?w=400&h=300&fit=crop",
     eligibility: "Enrolled in Karnataka college/university, disability 40%+",
     documents: ["Admission letter", "Disability certificate", "Residence proof", "Bank details"],
-    contact: { phone: "1800-425-9000", email: "he.pwd@kar.gov.in", website: "https://karnataka.gov.in" },
+    contact: { website: "https://depwd.gov.in" },
     isRecommended: false,
     rating: 4.3,
     applications: 560

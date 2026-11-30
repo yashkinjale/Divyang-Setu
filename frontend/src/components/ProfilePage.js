@@ -21,7 +21,7 @@ import {
   InputAdornment
 } from '@mui/material';
 import { Visibility, VisibilityOff, ArrowBack } from '@mui/icons-material';
-import { disabledApi } from '../utils/api';
+import { disabledApi, API_ORIGIN } from '../utils/api';
 
 const ProfilePage = () => {
   const navigate = useNavigate();
@@ -126,7 +126,7 @@ const ProfilePage = () => {
     const img = typeof raw === 'string' ? raw : (raw.url || raw.path || raw.location || raw.secure_url || raw.src);
     if (!img || typeof img !== 'string') return undefined;
     if (/^(https?:|data:|blob:)/i.test(img)) return img;
-    const base = (process.env.REACT_APP_API_URL || 'http://localhost:5000').replace(/\/?api$/, '');
+    const base = API_ORIGIN;
     const path = img.charAt(0) === '/' ? img : `/${img}`;
     return `${base}${path}`;
   };

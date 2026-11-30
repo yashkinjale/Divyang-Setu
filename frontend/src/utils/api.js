@@ -16,7 +16,9 @@ const getApiUrl = () => {
   return 'http://localhost:5000/api';
 };
 
-const API_URL = getApiUrl();
+export const API_URL = getApiUrl();
+// Backend origin without the /api suffix (used to build URLs for uploaded files)
+export const API_ORIGIN = API_URL.replace(/\/?api\/?$/, '');
 
 // Axios instance
 const api = axios.create({

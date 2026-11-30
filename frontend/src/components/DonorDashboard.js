@@ -34,7 +34,7 @@ import {
   BookmarkBorder as BookmarkIcon,
 } from "@mui/icons-material";
 import { useNavigate } from "react-router-dom";
-import { disabledApi } from "../utils/api";
+import { disabledApi, API_ORIGIN } from "../utils/api";
 import DonateDialog from "./DonateDialog";
 import DonorNavbar from "./DonorNavbar"; // Import the navbar component
 
@@ -228,9 +228,7 @@ const DonorDashboard = () => {
                         raw.src);
                   if (!img || typeof img !== "string") return undefined;
                   if (/^(https?:|data:|blob:)/i.test(img)) return img;
-                  const base = (
-                    process.env.REACT_APP_API_URL || "http://localhost:5000"
-                  ).replace(/\/?api$/, "");
+                  const base = API_ORIGIN;
                   const path = img.charAt(0) === "/" ? img : `/${img}`;
                   return `${base}${path}`;
                 })()}

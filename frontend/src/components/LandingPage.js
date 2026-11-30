@@ -423,7 +423,7 @@ const LandingPage = () => {
     { label: 'Job Recommendation', path: '/disabled/login', keywords: ['job', 'recommendation', 'work'] },
     { label: 'Job Postings', path: '/job-postings', keywords: ['job', 'postings', 'work', 'employment'] },
     { label: 'Government Schemes', path: '/disabled/login', keywords: ['scheme', 'government', 'benefits', 'policy'] },
-    { label: 'Community Forum', path: '/disabled/login', keywords: ['community', 'forum', 'chat', 'peers'] },
+    { label: 'Community & Messaging', path: '/disabled/login', keywords: ['community', 'forum', 'chat', 'peers'] },
     { label: 'Donate Now', path: '/donor/register', keywords: ['donate', 'donation', 'contribute', 'charity'] },
     { label: 'About Us', path: '/about', keywords: ['about', 'team', 'mission'] },
     { label: 'Contact Us', path: '/contact', keywords: ['contact', 'support', 'help', 'email'] },
@@ -462,15 +462,15 @@ const LandingPage = () => {
     {
       icon: WorkIcon,
       title: "Job Postings",
-      description: "Browse and apply for jobs from inclusive employers looking for diverse talent.",
+      description: "Inclusive employers can post accessible job openings that appear alongside job recommendations.",
       gradientBg: 'rgba(0, 0, 0, 0.02)',
       iconColor: '#1976D2', // Blue
-      redirect: '/donor/login',
+      redirect: '/job-postings',
     },
     {
       icon: PeopleIcon,
-      title: "Community Forum",
-      description: "Connect with peers, share experiences, and find support in a safe space.",
+      title: "Community & Messaging",
+      description: "Read stories from the community and message donors directly from your dashboard.",
       gradientBg: 'rgba(0, 0, 0, 0.02)',
       iconColor: '#388E3C', // Green
       redirect: '/disabled/login',
@@ -1304,7 +1304,7 @@ const LandingPage = () => {
             Success Stories
           </Typography>
           <Typography variant="h6" align="center" color="text.secondary" sx={{ mb: 8 }}>
-            Hear from our community members
+            Illustrative stories of the impact Divyang-Setu is built to create
           </Typography>
           <Grid container spacing={5} direction="column">
             {/* Story 1: Image left, info right */}

@@ -31,7 +31,7 @@ import {
   ArrowForward as ArrowForwardIcon
 } from '@mui/icons-material';
 import { motion, AnimatePresence } from 'framer-motion';
-import axios from 'axios';
+import api from '../utils/api';
 import SchemeDetailsModal from './SchemeDetailsModal';
 
 // Lightweight SVG fallback to avoid broken image icons
@@ -158,9 +158,6 @@ const SchemeCard = ({ scheme, onViewDetails }) => (
         <Typography variant="body2" color="primary" sx={{ fontWeight: 'bold', mb: 1 }}>
           Benefits: {scheme.benefits}
         </Typography>
-        <Typography variant="body2" color="text.secondary" sx={{ fontSize: '0.875rem' }}>
-          {scheme.applications} applications
-        </Typography>
       </CardContent>
       <CardActions sx={{ p: 2, pt: 0 }}>
         <Button
@@ -284,8 +281,8 @@ const GovernmentSchemesPage = () => {
         setLoading(true);
         setError(null);
         const [allRes, recRes] = await Promise.all([
-          axios.get('http://localhost:5000/api/schemes'),
-          axios.get('http://localhost:5000/api/schemes/recommended')
+          api.get('/schemes'),
+          api.get('/schemes/recommended')
         ]);
         const all = allRes.data?.data ?? [];
         const rec = recRes.data?.data ?? [];
@@ -293,7 +290,7 @@ const GovernmentSchemesPage = () => {
         setFilteredSchemes(all);
         setRecommendedSchemes(rec);
       } catch (e) {
-        setError('Failed to load schemes. Ensure backend is running on http://localhost:5000');
+        setError('Could not load government schemes right now. Please try again in a moment.');
         setSchemes([]);
         setFilteredSchemes([]);
         setRecommendedSchemes([]);
@@ -361,6 +358,10 @@ const GovernmentSchemesPage = () => {
             <Box sx={{ mb: 4, px: { xs: 1, sm: 2 } }}>
               <Typography variant="h3" gutterBottom sx={{ fontWeight: 'bold', fontSize: { xs: '1.75rem', md: '2.25rem' } }}>Government Schemes for Disabled Persons</Typography>
               <Typography variant="h6" color="text.secondary" sx={{ fontSize: { xs: '1rem', md: '1.1rem' } }}>Find schemes tailored to your needs. Use the filters below to narrow down your search or explore our recommendations.</Typography>
+              <Alert severity="info" sx={{ mt: 2 }}>
+                Scheme details shown here are a curated summary for guidance. Always confirm eligibility, amounts and deadlines on the official{' '}
+                <a href="https://depwd.gov.in" target="_blank" rel="noopener noreferrer">Department of Empowerment of Persons with Disabilities</a> portal before applying.
+              </Alert>
             </Box>
           </motion.div>
 

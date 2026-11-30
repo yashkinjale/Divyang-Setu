@@ -66,8 +66,20 @@ const JobRecommendations = () => {
       });
 
       if (response.data.success && response.data.jobs) {
-        setJobs(response.data.jobs);
-        console.log(`[FRONTEND] Successfully loaded ${response.data.jobs.length} jobs`);
+        // Jobs posted directly on Divyang-Setu by employers are shown first
+        let postedJobs = [];
+        try {
+          const posted = await api.get('/job-postings', { params: { limit: 10 } });
+          postedJobs = (posted.data?.data || []).map((job) => ({
+            ...job,
+            id: job._id,
+            applyUrl: job.contactEmail ? `mailto:${job.contactEmail}?subject=${encodeURIComponent(`Application: ${job.title}`)}` : undefined,
+            tags: ['Posted on Divyang-Setu'],
+          }));
+        } catch (postedError) {
+          // Posted jobs are optional; external listings still show
+        }
+        setJobs([...postedJobs, ...response.data.jobs]);
       } else {
         throw new Error('Invalid response structure');
       }

@@ -23,6 +23,7 @@ import DonorDashboard from './components/DonorDashboard';
 import DonorMessagesPage from './components/DonorMessagesPage';
 import MessagesPage from './pages/PwdMessagesPage';
 import theme from './theme';
+import api from './utils/api';
 import highContrastTheme from './utils/highContrastTheme';
 import { ScreenReaderProvider, useScreenReader } from './context/ScreenReaderContext';
 import { VoiceNavProvider } from './context/VoiceNavContext';
@@ -46,29 +47,22 @@ const PrivateRoute = ({ children, userType }) => {
 
 // Dashboard Home Component
 const DisabledDashboardHome = () => {
-  const schemes = [
-    {
-      title: "National Scholarship for Persons with Disabilities",
-      description: "Full scholarship covering tuition fees, accommodation, and monthly stipend for higher education.",
-      type: "Education",
-      deadline: "30 April 2024",
-      image: "https://blogassets.leverageedu.com/media/uploads/2022/10/27134314/scholarships-for-disabled-international-students-in-usa.jpg"
-    },
-    {
-      title: "Assistive Technology Grant",
-      description: "Up to ₹50,000 for purchasing assistive devices and technology.",
-      type: "Technology",
-      deadline: "15 May 2024",
-      image: "https://blogassets.leverageedu.com/blog/wp-content/uploads/2020/10/22202124/Scholarships-for-Students-with-Disabilities.jpg"
-    },
-    {
-      title: "Entrepreneurship Development Program",
-      description: "Training and seed funding of up to ₹2,00,000 for starting your own business.",
-      type: "Business",
-      deadline: "1 June 2024",
-      image: "https://www.udyami.org.in/storage/thumbnail/epa2TluwuA2dlRjzghZnXKpLN68gOypcJRZ1nuGR.png"
-    }
-  ];
+  const [schemes, setSchemes] = useState([]);
+
+  useEffect(() => {
+    api.get('/schemes/recommended')
+      .then((res) => {
+        const data = res.data?.data || [];
+        setSchemes(data.slice(0, 5).map((s) => ({
+          title: s.name,
+          description: s.description,
+          type: s.type,
+          deadline: s.deadline,
+          image: s.image,
+        })));
+      })
+      .catch(() => setSchemes([]));
+  }, []);
 
   return (
     <Container maxWidth="xl">
@@ -76,7 +70,11 @@ const DisabledDashboardHome = () => {
         <Typography variant="h4" gutterBottom sx={{ mb: 3 }}>
           Available Schemes & Scholarships
         </Typography>
-        <SchemeSlider schemes={schemes} />
+        {schemes.length > 0 ? (
+          <SchemeSlider schemes={schemes} />
+        ) : (
+          <Typography color="text.secondary">Loading schemes…</Typography>
+        )}
       </Box>
 
       <WishlistSection />

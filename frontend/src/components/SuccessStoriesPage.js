@@ -428,6 +428,7 @@ const SuccessStoriesPage = () => {
             }}
           >
             Be inspired by the journeys of individuals overcoming challenges and making an impact.
+            (Stories are illustrative examples.)
           </Typography>
         </motion.div>
       </Box>

@@ -1,7 +1,7 @@
 import React, { createContext, useState, useContext, useEffect } from 'react';
 import axios from 'axios';
 
-const API_BASE_URL = process.env.REACT_APP_API_URL || 'http://localhost:5000';
+import { API_URL } from '../utils/api';
 
 const AuthContext = createContext(null);
 
@@ -58,8 +58,8 @@ export const AuthProvider = ({ children }) => {
         // Determine user type and validation endpoint
         const userType = parsedUser.type || 'donor'; // Default to donor
         const validationEndpoint = userType === 'donor' 
-          ? `${API_BASE_URL}/api/donor/profile`
-          : `${API_BASE_URL}/api/disabled/profile`;
+          ? `${API_URL}/donors/profile`
+          : `${API_URL}/disabled/profile`;
         
         // Validate token by making a test request
         axios.get(validationEndpoint, {
@@ -69,10 +69,13 @@ export const AuthProvider = ({ children }) => {
             setUser(parsedUser);
           })
           .catch((error) => {
-            console.error('Token validation failed:', error);
-            // If token validation fails, clear storage
-            localStorage.removeItem('token');
-            localStorage.removeItem('user');
+            // Only log out when the server rejects the token; keep the session on network hiccups
+            if (error.response?.status === 401) {
+              localStorage.removeItem('token');
+              localStorage.removeItem('user');
+            } else {
+              setUser(parsedUser);
+            }
           })
           .finally(() => {
             setLoading(false);
