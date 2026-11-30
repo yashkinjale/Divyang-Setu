@@ -1,3 +1,4 @@
+const { getJwtSecret } = require("../utils/jwtSecret");
 // routes/donationRoutes.js - Razorpay Payment Integration
 const express = require("express");
 const router = express.Router();
@@ -48,7 +49,7 @@ router.post("/create-order", async (req, res) => {
       try {
         const token = authHeader.replace('Bearer ', '');
         if (token) {
-          const jwtSecret = process.env.JWT_SECRET || 'your-secret-key';
+          const jwtSecret = getJwtSecret();
           const verified = jwt.verify(token, jwtSecret);
           req.user = verified;
           console.log("User authenticated for donation:", verified.id);
@@ -196,8 +197,10 @@ router.post("/verify-payment", async (req, res) => {
       .update(`${razorpayOrderId}|${razorpayPaymentId}`)
       .digest("hex");
 
-    // Compare signatures
-    if (generatedSignature !== razorpaySignature) {
+    // Compare signatures (constant-time)
+    const expected = Buffer.from(generatedSignature);
+    const received = Buffer.from(String(razorpaySignature));
+    if (expected.length !== received.length || !crypto.timingSafeEqual(expected, received)) {
       console.error("❌ Payment signature verification failed");
       return res.status(400).json({
         success: false,
@@ -211,9 +214,22 @@ router.post("/verify-payment", async (req, res) => {
     // STEP 2.2: UPDATE DONATION RECORD
     // -----------------------------------------------
 
-    const donation = await Donation.findOne({ razorpayOrderId });
+    // Atomically claim the pending donation so the same payment can never be
+    // processed (and its funds allocated) twice.
+    const donation = await Donation.findOneAndUpdate(
+      { razorpayOrderId, status: "pending" },
+      { status: "processing" },
+      { new: true }
+    );
 
     if (!donation) {
+      const existing = await Donation.findOne({ razorpayOrderId });
+      if (existing && existing.status === "success") {
+        return res.status(409).json({
+          success: false,
+          message: "This payment has already been processed",
+        });
+      }
       return res.status(404).json({
         success: false,
         message: "Donation record not found",
@@ -225,7 +241,6 @@ router.post("/verify-payment", async (req, res) => {
     donation.razorpaySignature = razorpaySignature;
     donation.status = "success";
 
-    console.log("Donation object for verification:", donation);
     console.log("Donor ID present:", donation.donorId);
 
     // -----------------------------------------------
@@ -361,7 +376,6 @@ router.post("/verify-payment", async (req, res) => {
       }
 
       await pwdUser.save();
-      await pwdUser.save();
       console.log(`✅ Updated PWD profile: ${pwdUser.name}`);
     }
 
@@ -427,7 +441,7 @@ ${donation.donorName}`;
     // If error occurs, mark donation as failed
     if (req.body.razorpayOrderId) {
       await Donation.findOneAndUpdate(
-        { razorpayOrderId: req.body.razorpayOrderId },
+        { razorpayOrderId: req.body.razorpayOrderId, status: { $ne: "success" } },
         { status: "failed" }
       );
     }
@@ -542,7 +556,7 @@ router.get("/stats/:pwdId", async (req, res) => {
     const donationSum = await Donation.aggregate([
       {
         $match: {
-          pwdId: require("mongoose").Types.ObjectId(pwdId),
+          pwdId: new (require("mongoose").Types.ObjectId)(pwdId),
           status: "success",
         },
       },

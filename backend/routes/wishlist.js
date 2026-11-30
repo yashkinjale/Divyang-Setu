@@ -370,7 +370,12 @@ router.patch('/:id', auth, async (req, res, next) => {
       return next(new AppError('Quantity must be greater than 0', 400));
     }
 
-    Object.assign(wishlistItem, req.body);
+    // Only let owners edit descriptive fields. Funding fields (amountRaised,
+    // progress, status, isCompleted) are only changed by verified payments.
+    const editable = ["itemName", "description", "amountRequired", "quantity", "deadline", "urgencyLevel", "category"];
+    for (const field of editable) {
+      if (req.body[field] !== undefined) wishlistItem[field] = req.body[field];
+    }
     const updatedItem = await wishlistItem.save();
 
     res.json({

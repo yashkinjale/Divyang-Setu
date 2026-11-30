@@ -1,3 +1,4 @@
+const { getJwtSecret } = require("../utils/jwtSecret");
 // routes/donorRoutes.js - FIXED VERSION
 const express = require('express');
 const router = express.Router();
@@ -9,6 +10,16 @@ const auth = require('../middleware/auth');
 router.post('/register', async (req, res) => {
   try {
     const { name, email, password, phone, address } = req.body;
+
+    if (!name || !email || !password) {
+      return res.status(400).json({ message: 'Name, email and password are required' });
+    }
+    if (!/^\S+@\S+\.\S+$/.test(String(email))) {
+      return res.status(400).json({ message: 'Please enter a valid email address' });
+    }
+    if (String(password).length < 6) {
+      return res.status(400).json({ message: 'Password must be at least 6 characters' });
+    }
 
     // Check if donor already exists
     let donor = await Donor.findOne({ email });
@@ -33,7 +44,7 @@ router.post('/register', async (req, res) => {
     // Create token
     const token = jwt.sign(
       { id: donorId, userId: donorId, type: 'donor' },
-      process.env.JWT_SECRET || 'your-secret-key',
+      getJwtSecret(),
       { expiresIn: '1d' }
     );
 
@@ -47,6 +58,9 @@ router.post('/register', async (req, res) => {
       }
     });
   } catch (err) {
+    if (err.name === 'ValidationError') {
+      return res.status(400).json({ message: Object.values(err.errors).map((e) => e.message).join(', ') });
+    }
     console.error('Donor registration error:', err);
     res.status(500).json({ message: 'Server error' });
   }
@@ -75,7 +89,7 @@ router.post('/login', async (req, res) => {
     // Create token
     const token = jwt.sign(
       { id: donorId, userId: donorId, type: 'donor' },
-      process.env.JWT_SECRET || 'your-secret-key',
+      getJwtSecret(),
       { expiresIn: '1d' }
     );
 

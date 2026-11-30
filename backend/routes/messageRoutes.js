@@ -8,7 +8,12 @@ const {
   searchPWD,       // NEW
 } = require("../controllers/messageController");
 
+const auth = require("../middleware/auth");
+
 const router = express.Router();
+
+// All messaging endpoints require a logged-in user
+router.use(auth);
 
 // Send a message (Donor ↔ PWD)
 router.post('/send', sendMessage);

@@ -397,15 +397,6 @@ router.get("/", auth, async (req, res) => {
   }
 });
 
-// Test endpoint to check what's in the token
-router.get("/debug-token", auth, (req, res) => {
-  res.json({
-    message: "Token debug info",
-    user: req.user,
-    userId: req.user.userId || req.user.id,
-    fullToken: req.user,
-  });
-});
 
 // Update profile information
 router.put("/", auth, async (req, res) => {

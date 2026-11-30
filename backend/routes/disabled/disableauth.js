@@ -1,3 +1,4 @@
+const { getJwtSecret } = require("../../utils/jwtSecret");
 const express = require('express');
 const router = express.Router();
 const jwt = require('jsonwebtoken');
@@ -23,7 +24,7 @@ router.post('/register', async (req, res) => {
 
     const token = jwt.sign(
       { userId: disabled._id, id: disabled._id, type: 'disabled' },
-      process.env.JWT_SECRET || 'your-secret-key',
+      getJwtSecret(),
       { expiresIn: '1d' }
     );
 
@@ -56,7 +57,7 @@ router.post('/login', async (req, res) => {
 
     const token = jwt.sign(
       { userId: disabled._id, id: disabled._id, type: 'disabled' },
-      process.env.JWT_SECRET || 'your-secret-key',
+      getJwtSecret(),
       { expiresIn: '1d' }
     );
 

@@ -5,20 +5,28 @@ const Disabled = require("../models/Disabled");
 
 // Helper function to extract userId from either token format
 const extractUserId = (user) => {
-  return user.userId || user.id;
+  return String(user.userId || user.id);
 };
+
+const forbidden = (res) =>
+  res.status(403).json({ success: false, message: "You can only access your own messages" });
 
 // Send a new message
 const sendMessage = async (req, res) => {
   try {
-    const { senderId, receiverId, message } = req.body;
+    const { receiverId, message } = req.body;
+    // Never trust the sender from the request body: use the authenticated user
+    const senderId = extractUserId(req.user);
 
     // Validation
-    if (!senderId || !receiverId || !message) {
+    if (!receiverId || !message || !String(message).trim()) {
       return res.status(400).json({
         success: false,
-        message: "senderId, receiverId, and message are required",
+        message: "receiverId and message are required",
       });
+    }
+    if (!mongoose.Types.ObjectId.isValid(receiverId)) {
+      return res.status(400).json({ success: false, message: "Invalid receiver ID" });
     }
 
     // Create new message
@@ -40,7 +48,6 @@ const sendMessage = async (req, res) => {
     res.status(500).json({
       success: false,
       message: "Failed to send message",
-      error: err.message,
     });
   }
 };
@@ -49,6 +56,7 @@ const sendMessage = async (req, res) => {
 const getMessages = async (req, res) => {
   try {
     const { userId, chatWithId } = req.params;
+    if (userId !== extractUserId(req.user)) return forbidden(res);
 
     if (
       !mongoose.Types.ObjectId.isValid(userId) ||
@@ -78,7 +86,6 @@ const getMessages = async (req, res) => {
     res.status(500).json({
       success: false,
       message: "Failed to fetch messages",
-      error: err.message,
     });
   }
 };
@@ -87,6 +94,7 @@ const getMessages = async (req, res) => {
 const getConversations = async (req, res) => {
   try {
     const { userId } = req.params;
+    if (userId !== extractUserId(req.user)) return forbidden(res);
 
     if (!mongoose.Types.ObjectId.isValid(userId)) {
       return res.status(400).json({
@@ -200,7 +208,6 @@ const getConversations = async (req, res) => {
     res.status(500).json({
       success: false,
       message: "Failed to fetch conversations",
-      error: err.message,
     });
   }
 };
@@ -217,8 +224,8 @@ const markAsRead = async (req, res) => {
       });
     }
 
-    const message = await Message.findByIdAndUpdate(
-      messageId,
+    const message = await Message.findOneAndUpdate(
+      { _id: messageId, receiverId: extractUserId(req.user) },
       { read: true },
       { new: true }
     );
@@ -240,7 +247,6 @@ const markAsRead = async (req, res) => {
     res.status(500).json({
       success: false,
       message: "Failed to mark message as read",
-      error: err.message,
     });
   }
 };
@@ -308,7 +314,6 @@ const searchDonors = async (req, res) => {
     res.status(500).json({
       success: false,
       message: "Failed to search donors",
-      error: err.message,
     });
   }
 };
@@ -380,7 +385,6 @@ const searchPWD = async (req, res) => {
     res.status(500).json({
       success: false,
       message: "Failed to search PWDs",
-      error: err.message,
     });
   }
 };

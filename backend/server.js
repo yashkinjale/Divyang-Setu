@@ -15,6 +15,7 @@ const donorRoutes = require("./routes/donorRoutes");
 const wishlistRoutes = require("./routes/wishlist");
 const schemesRoutes = require("./routes/schemesRoutes");
 const jobRoutes = require("./routes/jobRoutes");
+const jobPostingRoutes = require("./routes/jobPostingRoutes");
 const disabledRoutes = require("./routes/disabled");
 const donationRoutes = require("./routes/donationRoutes");
 const messageRoutes = require("./routes/messageRoutes"); // NEW: Message routes
@@ -25,7 +26,7 @@ const app = express();
 const corsOptions = {
   origin: [
     "https://divyang-setu.vercel.app",
-    /\.vercel\.app$/, // Allow all Vercel preview/deployment URLs
+    /^https:\/\/divyang-setu[a-z0-9-]*\.vercel\.app$/, // this project's Vercel preview deployments
     "http://localhost:3000",
     "http://localhost:3001",
     "http://127.0.0.1:3000",
@@ -44,16 +45,11 @@ const corsOptions = {
 
 app.use(cors(corsOptions));
 
-// Enhanced debug logging middleware
+// Minimal request logging (never log bodies: they contain passwords and personal data)
 app.use((req, res, next) => {
-  const timestamp = new Date().toISOString();
-  console.log(`${timestamp} - ${req.method} ${req.path}`);
-
-  // Log request body for POST/PUT/PATCH requests
-  if (["POST", "PUT", "PATCH"].includes(req.method) && req.body) {
-    console.log("Request body:", req.body);
+  if (process.env.NODE_ENV !== "production") {
+    console.log(`${new Date().toISOString()} - ${req.method} ${req.path}`);
   }
-
   next();
 });
 
@@ -167,8 +163,7 @@ app.use(async (req, res, next) => {
     console.error("DB Connection Middleware Error:", error);
     res.status(500).json({
       success: false,
-      message: "Database connection failed",
-      error: error.message
+      message: "Service temporarily unavailable. Please try again shortly.",
     });
   }
 });
@@ -222,7 +217,8 @@ console.log("✅ PWD Verification route registered at /api/pwd");
 
 try {
   app.use("/api/jobs", jobRoutes);
-  console.log("✅ Job routes registered at /api/jobs");
+  app.use("/api/job-postings", jobPostingRoutes);
+  console.log("✅ Job routes registered at /api/jobs and /api/job-postings");
 } catch (error) {
   console.error("❌ Error registering job routes:", error.message);
 }
@@ -244,16 +240,6 @@ try {
 
 console.log("All routes registered successfully");
 
-// Add a test route for debugging
-app.get("/api/test", (req, res) => {
-  res.json({
-    message: "API test route working!",
-    timestamp: new Date().toISOString(),
-    method: req.method,
-    path: req.path,
-    headers: req.headers,
-  });
-});
 
 // Handle undefined routes with more detailed error
 app.use((req, res, next) => {
@@ -272,7 +258,6 @@ app.use((req, res, next) => {
       "GET /",
       "GET /health",
       "GET /api/health",
-      "GET /api/test",
       "GET /api/jobs",
       "POST /api/donors/login",
       "POST /api/donors/register",
@@ -293,15 +278,16 @@ app.use((error, req, res, next) => {
   console.error("❌ Global Error Handler:");
   console.error("Error message:", error.message);
   console.error("Stack trace:", error.stack);
-  console.error("Request details:", {
-    method: req.method,
-    url: req.originalUrl,
-    headers: req.headers,
-    body: req.body,
-  });
 
-  const status = error.status || 500;
-  const message = error.message || "Internal Server Error";
+  // AppError sets a numeric statusCode (its .status is the string "fail"/"error")
+  const status = Number.isInteger(error.statusCode)
+    ? error.statusCode
+    : Number.isInteger(error.status)
+    ? error.status
+    : 500;
+  // Don't leak internal error details for unexpected server errors
+  const message =
+    status < 500 ? error.message : "Something went wrong. Please try again.";
 
   res.status(status).json({
     success: false,
@@ -323,13 +309,12 @@ const server = app.listen(PORT, "0.0.0.0", () => {
   console.log(`📍 Server URL: http://localhost:${PORT}`);
   console.log(`🌐 Network URL: http://0.0.0.0:${PORT}`);
   console.log(`📝 Environment: ${process.env.NODE_ENV || "development"}`);
-  console.log(`🗄️  Database: ${mongoUri}`);
+  console.log(`🗄️  Database: ${process.env.MONGODB_URI ? "MONGODB_URI (from env)" : "local MongoDB"}`);
   console.log(`✅ CORS enabled for: https://divyang-setu.vercel.app`);
   console.log("\n📋 Available Endpoints:");
   console.log("  GET  /                    - Server status");
   console.log("  GET  /health              - Health check");
   console.log("  GET  /api/health          - API health check");
-  console.log("  GET  /api/test            - Test endpoint");
   console.log("  GET  /api/jobs            - Job listings");
   console.log("  POST /api/donors/login    - Donor login");
   console.log("  POST /api/donors/register - Donor register");
