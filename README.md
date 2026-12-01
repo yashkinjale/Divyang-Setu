@@ -129,6 +129,10 @@ Every endpoint starts with `/api`. A 🔒 means the endpoint needs a JWT (`Autho
 - Users can only read and change their own messages, profile and wishlist items.
 - Certificate uploads are restricted by file type and size, and are deleted as soon as OCR finishes.
 
-## Team
+## Team & contributions
 
-Built as a final-year diploma project by **Tanvi Kinjale**, **Yash Kinjale** and **Atharva Surve**.
+Built as a final-year diploma project.
+
+- **Yash Kinjale** — project lead and majority of the build: authentication & JWT, PWD/donor profiles, wishlists, the Razorpay donation flow (server-side signature verification and fund allocation), government schemes, job listings (JSearch integration), messaging, the Express/MongoDB backend, and deployment.
+- **Atharva Surve** — PWD certificate verification (Tesseract OCR), the high-contrast accessibility theme, the landing and About pages, and overall UI.
+- **Sujal** and **Jayraj** — documentation.
